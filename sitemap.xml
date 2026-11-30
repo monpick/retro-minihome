@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+  <url>
+    <loc>https://monpick.github.io/retro-minihome/</loc>
+    <lastmod>2026-11-30</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+    <image:image>
+      <image:loc>https://monpick.github.io/retro-minihome/og-cover.png</image:loc>
+      <image:title>도트룸 DotRoom — 나만의 2000년대 감성 미니홈피</image:title>
+    </image:image>
+  </url>
+</urlset>

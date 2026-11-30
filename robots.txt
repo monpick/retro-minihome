@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+# 개인 프로젝트 홈피입니다. 검색 노출을 허용합니다.
+Sitemap: https://monpick.github.io/retro-minihome/sitemap.xml
