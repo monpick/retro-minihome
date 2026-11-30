@@ -26,16 +26,31 @@ create table if not exists public.profiles (
   status_msg    text not null default '' check (char_length(status_msg) <= 40),
   mood          text not null default 'happy',
   skin          text not null default 'orange' check (skin in ('orange','sora','cherry','night')),
-  avatar        jsonb not null default '{"hair":"#3a2a1f","skin":"#f6d3b4","top":"#f07d2a","bottom":"#3b4a6b"}'::jsonb,
+  avatar        jsonb not null default '{"hairStyle":"bob","hairColor":"#4a3629","face":"sparkle","outfit":"hood","outfitColor":"#f07d2a","acc":"none","skin":"#f6d3b4","bottom":"#3b4a6b"}'::jsonb,
   room_wall     text not null default 'cream' check (room_wall in ('cream','mint','sky','night')),
   visit_total   integer not null default 0 check (visit_total >= 0),
   visit_today   integer not null default 0 check (visit_today >= 0),
   visit_date    date not null default current_date,
   music_volume  smallint not null default 55 check (music_volume between 0 and 100),
-  music_track   smallint not null default 0 check (music_track between 0 and 2),
+  music_track   smallint not null default 0 check (music_track between 0 and 3),
+  -- 도토리 경제 · 상점 (무료 재화: 현금 환급 없음)
+  acorns        integer not null default 20 check (acorns between 0 and 99999),
+  shop_owned    jsonb not null default '[]'::jsonb,
+  last_attend   date,
+  earn_date     date,
+  earn_today    smallint not null default 0 check (earn_today between 0 and 30),
   created_at    timestamptz not null default now(),
   updated_at    timestamptz not null default now()
 );
+
+-- 기존 프로젝트에 다시 실행할 때를 위한 컬럼 추가 (미니미 파츠 · 도토리 상점)
+alter table public.profiles add column if not exists acorns     integer not null default 20;
+alter table public.profiles add column if not exists shop_owned jsonb not null default '[]'::jsonb;
+alter table public.profiles add column if not exists last_attend date;
+alter table public.profiles add column if not exists earn_date  date;
+alter table public.profiles add column if not exists earn_today smallint not null default 0;
+alter table public.profiles drop constraint if exists profiles_music_track_check;
+alter table public.profiles add constraint profiles_music_track_check check (music_track between 0 and 3);
 
 -- -----------------------------------------------------------------------------
 -- 2) guestbook — 방명록 + 일촌평 (kind 로 구분)

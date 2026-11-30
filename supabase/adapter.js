@@ -28,7 +28,23 @@
       photos: 'photos',
       items: 'miniroom_items'
     },
-    timeoutMs: 8000
+    timeoutMs: 8000,
+
+    /* ---------------------------------------------------------------------
+       결제·후원 링크 자리 (아직 전부 비어 있음 = 결제 기능 꺼짐)
+       사업자 등록 + 앱 결제(스토어 인앱결제)·후원 링크가 준비되면 아래 값을
+       채우고, 상점의 스페셜 카드에서 이 값이 있을 때만 링크를 엽니다.
+       비어 있는 동안에는 어떤 결제 요청도 만들지 않습니다.
+       --------------------------------------------------------------------- */
+    support: {
+      operatorName: '',   // 상호 (예: '도트룸')
+      businessNo: '',     // 사업자등록번호
+      mailOrderNo: '',    // 통신판매업 신고번호
+      supportUrl: '',     // 후원/결제 페이지 주소
+      packLabel: '스페셜 2000s 레전드 팩',
+      packPrice: '',      // 실제 판매를 시작할 때만 채웁니다
+      notice: '사업자 등록·앱 결제 연동 전이라 결제 기능은 꺼져 있습니다.'
+    }
   };
 
   function isConfigured() {
@@ -42,7 +58,7 @@
   function stateFromRows(profile, guests, diary, photos, items) {
     var p = profile || {};
     return {
-      v: 1,
+      v: 2,
       profile: {
         nick: p.nickname || '도트유현',
         handle: p.handle || 'dotroom_yuhyeon',
@@ -67,6 +83,13 @@
         return { id: g.id, nick: g.nick, text: g.content, mood: g.mood, kind: g.kind || 'guest', createdAt: g.created_at };
       }),
       visits: { total: num(p.visit_total, 0), today: num(p.visit_today, 0), date: p.visit_date || '' },
+      shop: {
+        acorns: num(p.acorns, 0),
+        owned: Array.isArray(p.shop_owned) ? p.shop_owned : [],
+        lastAttend: p.last_attend || '',
+        earnDate: p.earn_date || '',
+        earnToday: num(p.earn_today, 0)
+      },
       music: { volume: num(p.music_volume, 55), track: num(p.music_track, 0) }
     };
   }
@@ -199,6 +222,11 @@
         visit_date: state.visits.date,
         music_volume: state.music.volume,
         music_track: state.music.track,
+        acorns: state.shop ? state.shop.acorns : 0,
+        shop_owned: (state.shop && state.shop.owned) || [],
+        last_attend: (state.shop && state.shop.lastAttend) || null,
+        earn_date: (state.shop && state.shop.earnDate) || null,
+        earn_today: (state.shop && state.shop.earnToday) || 0,
         updated_at: now
       };
       var guestRows = state.guests.map(function (g) {
@@ -243,6 +271,12 @@
   global.DotRoomAdapter = {
     CONFIG: CONFIG,
     isConfigured: isConfigured,
+    /* 결제·후원 링크가 실제로 채워졌는지 (비어 있으면 상점은 안내 카드만 보여 줍니다) */
+    isSupportReady: function () {
+      var s = CONFIG.support || {};
+      return !!(s.supportUrl && s.businessNo && s.packPrice);
+    },
+    supportInfo: function () { return CONFIG.support || {}; },
     create: function (opts) {
       return isConfigured() ? supabaseBackend(opts) : localBackend(opts);
     },
